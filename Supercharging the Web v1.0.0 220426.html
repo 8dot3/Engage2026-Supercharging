@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engage 2026: Supercharging the Web</title>
+  <style>
+    /* ── Design tokens ── */
+    :root {
+      --bg: #f0f4fb;
+      --surface: #ffffff;
+      --panel: #e8edf7;
+      --border: #c8d4e8;
+      --accent: #0099b8;
+      --accent2: #5b3fd6;
+      --accent3: #12a860;
+      --warn: #c96a00;
+      --danger: #d41240;
+      --text: #1a2436;
+      --muted: #5a6878;
+      --radius: 10px;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+      --font-head: 'Space Grotesk', 'Segoe UI', sans-serif;
+    }
+
+    /* ── Base ── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    body {
+      font-family: var(--font-head);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated grid background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, .04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, .04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Header ── */
+    header {
+      position: relative;
+      z-index: 2;
+
+      /* padding: 2.5rem 2rem 1.5rem; */
+      padding: 1rem 1rem 1rem;
+
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(0, 229, 255, .06) 0%, transparent 100%);
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: .65rem;
+      letter-spacing: .12em;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: .2rem .6rem;
+      border-radius: 2px;
+      text-transform: uppercase;
+    }
+
+    header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      font-weight: 700;
+      background: #ff7f00;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      margin-top: .5rem;
+      color: var(--muted);
+      font-size: .9rem;
+      /* max-width: 55ch; */
+    }
+
+    /* ── Layout ── */
+    .app {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: calc(100vh - 130px);
+    }
+
+    /* ── Sidebar ── */
+    aside {
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: rgb(59, 145, 255, .75);
+      overflow-y: auto;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: .6rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: black;
+      padding: 0 .4rem .4rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: .4rem;
+    }
+
+    .section-version {
+      font-family: var(--font-mono);
+      font-size: .6rem;
+      letter-spacing: .15em;
+      color: black;
+      padding: 0 .4rem .4rem;
+      /* border-bottom: 1px solid var(--border); */
+      margin-bottom: .4rem;
+    }
+
+    /* API card in sidebar */
+    .api-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: .8rem;
+      transition: border-color .2s;
+    }
+
+    .api-card:hover {
+      border-color: var(--accent2);
+    }
+
+    .api-card.active {
+      border-color: var(--accent);
+    }
+
+    .api-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: .5rem;
+    }
+
+    .api-name {
+      font-size: .8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+    }
+
+    .api-name .icon {
+      font-size: 1rem;
+    }
+
+    /* Status pill */
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: .58rem;
+      font-weight: 600;
+      padding: .15rem .45rem;
+      border-radius: 20px;
+      letter-spacing: .05em;
+      white-space: nowrap;
+    }
+
+    .pill-ready {
+      background: rgba(57, 255, 154, .15);
+      color: var(--accent3);
+      border: 1px solid var(--accent3);
+    }
+
+    .pill-loading {
+      background: rgba(255, 155, 62, .15);
+      color: var(--warn);
+      border: 1px solid var(--warn);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    .pill-missing {
+      background: rgba(255, 77, 109, .15);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .pill-disabled {
+      background: rgba(90, 106, 130, .15);
+      color: var(--muted);
+      border: 1px solid var(--muted);
+    }
+
+    .pill-unknown {
+      background: rgba(123, 97, 255, .15);
+      color: var(--accent2);
+      border: 1px solid var(--accent2);
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .5
+      }
+    }
+
+    /* Toggle switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin-top: .4rem;
+    }
+
+    .toggle {
+      position: relative;
+      width: 34px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: var(--muted);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform .2s;
+    }
+
+    input:checked+.toggle-track {
+      background: var(--accent);
+    }
+
+    input:checked+.toggle-track::after {
+      transform: translateX(16px);
+    }
+
+    .toggle-label {
+      font-size: .72rem;
+      color: var(--muted);
+    }
+
+    /* Reset btn */
+    .reset-btn {
+      margin-top: .5rem;
+      font-family: var(--font-mono);
+      font-size: .62rem;
+      padding: .25rem .5rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all .2s;
+      width: 100%;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* ── Diagnostics panel ── */
+    .diag-section {
+      margin-top: auto;
+    }
+
+    .diag-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .3rem;
+      margin-top: .5rem;
+    }
+
+    .diag-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .4rem .5rem;
+      font-size: .62rem;
+    }
+
+    .diag-item .diag-key {
+      color: var(--muted);
+      display: block;
+      margin-bottom: .1rem;
+    }
+
+    .diag-item .diag-val {
+      font-family: var(--font-mono);
+      font-size: .65rem;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .diag-item.ok .diag-val {
+      color: var(--accent3);
+    }
+
+    .diag-item.warn .diag-val {
+      color: var(--warn);
+    }
+
+    .diag-item.bad .diag-val {
+      color: var(--danger);
+    }
+
+    /* ── Main panel ── */
+    main {
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      gap: 1.2rem;
+      overflow-y: auto;
+    }
+
+    /* I/O Container style */
+    .io-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      /* two equal columns */
+      gap: 10px;
+    }
+
+    /* Textarea shared style */
+    .io-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .io-box label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: .6rem;
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: .8rem;
+      font-family: var(--font-head);
+      font-size: .85rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      transition: border-color .2s;
+      min-height: 120px;
+    }
+
+    textarea:focus {
+      border-color: var(--accent2);
+    }
+
+    textarea[readonly] {
+      cursor: default;
+      color: var(--text);
+    }
+
+    /* char count */
+    .char-count {
+      font-family: var(--font-mono);
+      font-size: .6rem;
+      color: var(--muted);
+    }
+
+    /* ── Action bar ── */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .6rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: .8rem 1rem;
+    }
+
+    .action-bar-title {
+      font-family: var(--font-mono);
+      font-size: .6rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      width: 100%;
+      margin-bottom: .2rem;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      font-weight: 600;
+      padding: .45rem .9rem;
+      border-radius: 5px;
+      border: 1px solid;
+      cursor: pointer;
+      transition: all .18s;
+      letter-spacing: .04em;
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: rgba(0, 229, 255, .12);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: rgba(0, 229, 255, .22);
+    }
+
+    .btn-violet {
+      background: rgba(123, 97, 255, .12);
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+
+    .btn-violet:hover:not(:disabled) {
+      background: rgba(123, 97, 255, .22);
+    }
+
+    .btn-green {
+      background: rgba(57, 255, 154, .1);
+      border-color: var(--accent3);
+      color: var(--accent3);
+    }
+
+    .btn-green:hover:not(:disabled) {
+      background: rgba(57, 255, 154, .2);
+    }
+
+    .btn-warn {
+      background: rgba(255, 155, 62, .1);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .btn-warn:hover:not(:disabled) {
+      background: rgba(255, 155, 62, .2);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    /* Selects */
+    select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      padding: .42rem .65rem;
+      cursor: pointer;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    select:focus {
+      border-color: var(--accent2);
+    }
+
+    select:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    /* ── Output area ── */
+    #x_output {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .8rem;
+      font-size: .85rem;
+      line-height: 1.6;
+      min-height: 100px;
+      max-height: 420px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+      scroll-behavior: smooth;
+    }
+
+    #output.streaming {
+      color: var(--accent3);
+    }
+
+    #output.error {
+      color: var(--danger);
+    }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 99;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      border-radius: 8px;
+      padding: .7rem 1.2rem;
+      font-size: .8rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+      max-width: 300px;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+
+    #toast.error {
+      border-color: var(--danger);
+    }
+
+    /* ── Spinner ── */
+    .spinner {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid transparent;
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* separator */
+    .sep {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 .1rem;
+    }
+
+    /* translate pair row */
+    .lang-row {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      flex-wrap: wrap;
+    }
+
+    /* responsive tweak */
+    @media(max-width: 780px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Engage 2026: Supercharging the Web</h1>
+    <p>Live browser-native AI - powered by Gemini Nano, no API keys, no cloud calls, no cost, and full data sovereignty.</p>
+  </header>
+
+  <div class="app">
+
+    <!-- ══════════ SIDEBAR ══════════ -->
+    <aside>
+
+      <div class="section-label">AI APIs</div>
+
+      <!-- SUMMARIZER -->
+      <div class="api-card" id="card-summarizer">
+        <div class="api-card-header">
+          <span class="api-name"><span class="icon">📝</span> Summarizer</span>
+          <span class="status-pill pill-unknown" id="status-summarizer">Checking…</span>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle">
+            <input type="checkbox" id="toggle-summarizer" onchange="onToggle('summarizer')">
+            <span class="toggle-track"></span>
+          </label>
+          <span class="toggle-label">Enabled</span>
+        </div>
+        <button class="reset-btn" onclick="resetApi('summarizer')">⊘ Unload / Reset</button>
+      </div>
+
+      <!-- LANGUAGE DETECTOR -->
+      <div class="api-card" id="card-detector">
+        <div class="api-card-header">
+          <span class="api-name"><span class="icon">🔍</span> Language Detector</span>
+          <span class="status-pill pill-unknown" id="status-detector">Checking…</span>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle">
+            <input type="checkbox" id="toggle-detector" onchange="onToggle('detector')">
+            <span class="toggle-track"></span>
+          </label>
+          <span class="toggle-label">Enabled</span>
+        </div>
+        <button class="reset-btn" onclick="resetApi('detector')">⊘ Unload / Reset</button>
+      </div>
+
+      <!-- TRANSLATOR -->
+      <div class="api-card" id="card-translator">
+        <div class="api-card-header">
+          <span class="api-name"><span class="icon">🌐</span> Translator</span>
+          <span class="status-pill pill-unknown" id="status-translator">Checking…</span>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle">
+            <input type="checkbox" id="toggle-translator" onchange="onToggle('translator')">
+            <span class="toggle-track"></span>
+          </label>
+          <span class="toggle-label">Enabled</span>
+        </div>
+        <button class="reset-btn" onclick="resetApi('translator')">⊘ Unload / Reset</button>
+      </div>
+
+      <!-- PROMPT -->
+      <div class="api-card" id="card-prompt">
+        <div class="api-card-header">
+          <span class="api-name"><span class="icon">💬</span> Prompt</span>
+          <span class="status-pill pill-unknown" id="status-prompt">Checking…</span>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle">
+            <input type="checkbox" id="toggle-prompt" onchange="onToggle('prompt')">
+            <span class="toggle-track"></span>
+          </label>
+          <span class="toggle-label">Enabled</span>
+        </div>
+        <button class="reset-btn" onclick="resetApi('prompt')">⊘ Unload / Reset</button>
+      </div>
+
+      <!-- WRITER -->
+      <div class="api-card" id="card-writer">
+        <div class="api-card-header">
+          <span class="api-name"><span class="icon">✍️</span> Writer</span>
+          <span class="status-pill pill-unknown" id="status-writer">Checking…</span>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle">
+            <input type="checkbox" id="toggle-writer" onchange="onToggle('writer')">
+            <span class="toggle-track"></span>
+          </label>
+          <span class="toggle-label">Enabled</span>
+        </div>
+        <button class="reset-btn" onclick="resetApi('writer')">⊘ Unload / Reset</button>
+      </div>
+
+      <!-- REWRITER -->
+      <div class="api-card" id="card-rewriter">
+        <div class="api-card-header">
+          <span class="api-name"><span class="icon">🔄</span> Rewriter</span>
+          <span class="status-pill pill-unknown" id="status-rewriter">Checking…</span>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle">
+            <input type="checkbox" id="toggle-rewriter" onchange="onToggle('rewriter')">
+            <span class="toggle-track"></span>
+          </label>
+          <span class="toggle-label">Enabled</span>
+        </div>
+        <button class="reset-btn" onclick="resetApi('rewriter')">⊘ Unload / Reset</button>
+      </div>
+
+      <!-- PROOFREADER -->
+      <div class="api-card" id="card-proofreader">
+        <div class="api-card-header">
+          <span class="api-name"><span class="icon">✅</span> Proofreader</span>
+          <span class="status-pill pill-unknown" id="status-proofreader">Checking…</span>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle">
+            <input type="checkbox" id="toggle-proofreader" onchange="onToggle('proofreader')">
+            <span class="toggle-track"></span>
+          </label>
+          <span class="toggle-label">Enabled</span>
+        </div>
+        <button class="reset-btn" onclick="resetApi('proofreader')">⊘ Unload / Reset</button>
+      </div>
+
+      <!-- DIAGNOSTICS -->
+      <div class="diag-section">
+        <div class="section-label">Environment Diagnostics</div>
+        <div class="diag-grid" id="diag-grid">
+          <div class="diag-item"><span class="diag-key">Browser</span><span class="diag-val" id="diag-browser">…</span></div>
+          <div class="diag-item"><span class="diag-key">Version</span><span class="diag-val" id="diag-version">…</span></div>
+          <div class="diag-item"><span class="diag-key">Platform</span><span class="diag-val" id="diag-platform">…</span></div>
+          <div class="diag-item"><span class="diag-key">Mobile</span><span class="diag-val" id="diag-mobile">…</span></div>
+          <div class="diag-item"><span class="diag-key">GPU VRAM</span><span class="diag-val" id="diag-vram">…</span></div>
+          <div class="diag-item"><span class="diag-key">Gemini Nano</span><span class="diag-val" id="diag-nano">…</span></div>
+        </div>
+      </div>
+
+      <div class="section-version">(v220426)</div>
+
+    </aside>
+
+    <!-- ══════════ MAIN PANEL ══════════ -->
+    <main>
+
+      <div class="io-container">
+
+        <!-- Input -->
+        <div class="io-box">
+          <label>
+            <span>Input Text</span>
+            <div style="display:flex;gap:.5rem">
+              <span class="char-count" id="char-count" style="padding:.2rem .5rem;font-size:.6rem;">0 chars</span>
+            </div>
+          </label>
+          <textarea id="input-text" rows="6" placeholder="Paste or type your text here…"></textarea>
+        </div>
+
+        <!-- Output -->
+        <div class="io-box">
+          <label>
+            <span>Output</span>
+            <div style="display:flex;gap:.5rem">
+              <button class="btn btn-ghost" onclick="copyOutput()" style="padding:.2rem .5rem;font-size:.6rem;">⧉ Copy</button>
+              <button class="btn btn-ghost" onclick="clearOutput()" style="padding:.2rem .5rem;font-size:.6rem;">✕ Clear</button>
+            </div>
+          </label>
+          <textarea id="output" rows="6" placeholder="Output will appear here…"></textarea>
+        </div>
+
+      </div>
+
+      <!-- Action bar: Summarize -->
+      <div class="action-bar" id="bar-summarizer">
+        <div class="action-bar-title">📝 Summarizer</div>
+        <button class="btn btn-primary" onclick="runSummarize()" id="btn-summarize">
+          <span class="spinner" id="spin-summarize" style="display:none"></span>Summarize
+        </button>
+        <select id="sum-type" title="Summary type">
+          <option value="tldr">TL;DR (Too Long; Didn't Read)</option>
+          <option value="headline">Headline</option>
+          <option value="key-points">Key Points</option>
+          <option value="teaser">Teaser</option>
+        </select>
+        <select id="sum-length" title="Summary length">
+          <option value="short">Short</option>
+          <option value="medium" selected>Medium</option>
+          <option value="long">Long</option>
+        </select>
+        <select id="sum-format" title="Output format">
+          <option value="plain-text">Plain text</option>
+          <option value="markdown">Markdown</option>
+        </select>
+      </div>
+
+      <!-- Action bar: Language Detector -->
+      <div class="action-bar" id="bar-detector">
+        <div class="action-bar-title">🔍 Language Detector</div>
+        <button class="btn btn-violet" onclick="runDetect()" id="btn-detect">
+          <span class="spinner" id="spin-detect" style="display:none"></span>Detect Language
+        </button>
+      </div>
+
+      <!-- Action bar: Translator -->
+      <div class="action-bar" id="bar-translator">
+        <div class="action-bar-title">🌐 Translator</div>
+        <div class="lang-row">
+          <button class="btn btn-green" onclick="runTranslate()" id="btn-translate">
+            <span class="spinner" id="spin-translate" style="display:none"></span>Translate
+          </button>
+          <select id="trans-from" title="Source language">
+            <option value="en">English</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="ja">Japanese</option>
+            <option value="zh">Chinese</option>
+            <option value="pt">Portuguese</option>
+            <option value="ar">Arabic</option>
+            <option value="hi">Hindi</option>
+            <option value="nl">Dutch</option>
+          </select>
+          <span style="color:var(--muted);font-size:.8rem">→</span>
+          <select id="trans-to" title="Target language">
+            <option value="es">Spanish</option>
+            <option value="en">English</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="ja">Japanese</option>
+            <option value="zh">Chinese</option>
+            <option value="pt">Portuguese</option>
+            <option value="ar">Arabic</option>
+            <option value="hi">Hindi</option>
+            <option value="nl">Dutch</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action bar: Prompt -->
+      <div class="action-bar" id="bar-prompt">
+        <div class="action-bar-title">💬 Prompt (Gemini Nano)</div>
+        <button class="btn btn-primary" onclick="runPrompt()" id="btn-prompt">
+          <span class="spinner" id="spin-prompt" style="display:none"></span>Prompt (stream)
+        </button>
+        <select id="prompt-preset" title="Prompt preset">
+          <option value="explain">Explain the following text in simple, plain language a 12-year-old could understand</option>
+          <option value="keywords">Extract the top 10 most important keywords from the text. List them one per line</option>
+          <option value="sentiment">Perform sentiment analysis on the text. Rate it positive/neutral/negative and explain why</option>
+          <option value="tone">Identify the tone of the following text (e.g. formal, casual, angry, enthusiastic) and explain with examples</option>
+          <option value="custom">Custom system prompt below ↓</option>
+        </select>
+      </div>
+      <div class="io-box" id="bar-prompt-sys" style="display:none; padding:.6rem .8rem;">
+        <label><span>System prompt</span></label>
+        <textarea id="system-prompt" rows="2" placeholder="You are a helpful assistant…" style="min-height:50px;font-size:.8rem;"></textarea>
+      </div>
+
+      <!-- Action bar: Writer -->
+      <div class="action-bar" id="bar-writer">
+        <div class="action-bar-title">✍️ Writer</div>
+        <button class="btn btn-warn" onclick="runWriter()" id="btn-writer">
+          <span class="spinner" id="spin-writer" style="display:none"></span>Write / Expand
+        </button>
+        <select id="writer-tone" title="Tone">
+          <option value="neutral">Neutral</option>
+          <option value="formal">Formal</option>
+          <option value="casual">Casual</option>
+        </select>
+        <select id="writer-length" title="Length">
+          <option value="short">Short</option>
+          <option value="medium" selected>Medium</option>
+          <option value="long">Long</option>
+        </select>
+      </div>
+
+      <!-- Action bar: Rewriter -->
+      <div class="action-bar" id="bar-rewriter">
+        <div class="action-bar-title">🔄 Rewriter</div>
+        <button class="btn btn-warn" onclick="runRewriter()" id="btn-rewriter">
+          <span class="spinner" id="spin-rewriter" style="display:none"></span>Rewrite
+        </button>
+        <select id="rewriter-tone" title="Tone">
+          <option value="as-is">As-is</option>
+          <option value="more-formal">More formal</option>
+          <option value="more-casual">More casual</option>
+        </select>
+        <select id="rewriter-length" title="Length">
+          <option value="as-is">As-is</option>
+          <option value="shorter">Shorter</option>
+          <option value="longer">Longer</option>
+        </select>
+      </div>
+
+      <!-- Action bar: Proofreader -->
+      <div class="action-bar" id="bar-proofreader">
+        <div class="action-bar-title">✅ Proofreader</div>
+        <button class="btn btn-green" onclick="runProofreader()" id="btn-proofread">
+          <span class="spinner" id="spin-proofread" style="display:none"></span>Proofread
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════
+       STATE
+       Tracks enabled/disabled per API, and holds live instances
+       so we can "destroy" them when user clicks Unload/Reset.
+    ═══════════════════════════════════════════════════════ */
+    const state = {
+      enabled: {
+        summarizer: true, detector: true, translator: true,
+        prompt: true, writer: true, rewriter: true, proofreader: true
+      },
+      // Cached instances (so we can destroy them)
+      instances: {
+        summarizer: null, detector: null, translator: null,
+        prompt: null, writer: null, rewriter: null, proofreader: null
+      }
+    };
+
+    /* ═══════════════════════════════════════════════════════
+       AVAILABILITY DETECTION
+       Each API exposes a static .availability() or 'in self'
+    ═══════════════════════════════════════════════════════ */
+
+    /** Map of API names → presence check functions.
+     *  Returns: 'available' | 'unavailable' | 'downloadable' | 'downloading' | 'unknown'
+     */
+    const availability = {};
+
+    async function checkAllApis() {
+      await Promise.all([
+        checkApi('summarizer', checkSummarizer),
+        checkApi('detector', checkDetector),
+        checkApi('translator', checkTranslator),
+        checkApi('prompt', checkPrompt),
+        checkApi('writer', checkWriter),
+        checkApi('rewriter', checkRewriter),
+        checkApi('proofreader', checkProofreader),
+      ]);
+    }
+
+    async function checkApi(name, fn) {
+      try {
+        const status = await fn();
+        availability[name] = status;
+        setStatus(name, status);
+        // Auto-check toggle state
+        const tog = document.getElementById(`toggle-${name}`);
+        tog.checked = state.enabled[name];
+      } catch (e) {
+        availability[name] = 'error';
+        setStatus(name, 'error');
+      }
+    }
+
+    /* Individual checkers */
+    async function checkSummarizer() {
+      if (!('Summarizer' in self)) return 'unavailable';
+      const avail = await Summarizer.availability();
+      return avail; // 'available','downloadable','downloading','unavailable'
+    }
+    async function checkDetector() {
+      if (!('LanguageDetector' in self)) return 'unavailable';
+      const avail = await LanguageDetector.availability();
+      return avail;
+    }
+    async function checkTranslator() {
+      if (!('Translator' in self)) return 'unavailable';
+      // Basic presence only; pair availability requires source+target
+      return 'available';
+    }
+    async function checkPrompt() {
+      if (!('LanguageModel' in self)) return 'unavailable';
+      const avail = await LanguageModel.availability();
+      return avail;
+    }
+    async function checkWriter() {
+      if (!('Writer' in self)) return 'unavailable';
+      const avail = await Writer.availability();
+      return avail;
+    }
+    async function checkRewriter() {
+      if (!('Rewriter' in self)) return 'unavailable';
+      const avail = await Rewriter.availability();
+      return avail;
+    }
+    async function checkProofreader() {
+      if (!('Proofreader' in self)) return 'unavailable';
+      const avail = await Proofreader.availability();
+      return avail;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       STATUS PILL HELPER
+    ═══════════════════════════════════════════════════════ */
+    function setStatus(name, status) {
+      const pill = document.getElementById(`status-${name}`);
+      const card = document.getElementById(`card-${name}`);
+      const map = {
+        available: { cls: 'pill-ready', text: 'Ready' },
+        downloadable: { cls: 'pill-warn', text: 'Needs Download' },
+        downloading: { cls: 'pill-loading', text: 'Downloading…' },
+        unavailable: { cls: 'pill-missing', text: 'Unavailable' },
+        error: { cls: 'pill-missing', text: 'Error' },
+        unknown: { cls: 'pill-unknown', text: 'Unknown' },
+      };
+      const info = map[status] || { cls: 'pill-unknown', text: status };
+      pill.className = `status-pill ${info.cls}`;
+      pill.textContent = info.text;
+      card.classList.toggle('active', status === 'available');
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       TOGGLE / ENABLE / DISABLE
+    ═══════════════════════════════════════════════════════ */
+    function onToggle(name) {
+      const tog = document.getElementById(`toggle-${name}`);
+      state.enabled[name] = tog.checked;
+      // If disabled, destroy any live instance
+      if (!tog.checked && state.instances[name]) {
+        destroyInstance(name);
+      }
+      toast(`${name} ${tog.checked ? 'enabled' : 'disabled'}`);
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       RESET / UNLOAD
+       Destroys the cached session/instance and re-checks status
+    ═══════════════════════════════════════════════════════ */
+    async function resetApi(name) {
+      destroyInstance(name);
+      toast(`${name} unloaded. Re-checking…`);
+      const checkers = {
+        summarizer: checkSummarizer, detector: checkDetector,
+        translator: checkTranslator, prompt: checkPrompt,
+        writer: checkWriter, rewriter: checkRewriter, proofreader: checkProofreader
+      };
+      await checkApi(name, checkers[name]);
+      toast(`${name} status refreshed.`);
+    }
+
+    function destroyInstance(name) {
+      const inst = state.instances[name];
+      if (inst) {
+        try {
+          if (typeof inst.destroy === 'function') inst.destroy();
+        } catch (e) { /* some APIs may not expose destroy */ }
+        state.instances[name] = null;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       GUARD HELPERS  – check enabled + available before running
+    ═══════════════════════════════════════════════════════ */
+    function guard(name) {
+      if (!state.enabled[name]) { toast(`${name} is disabled — enable it in the sidebar.`, true); return false; }
+      if (availability[name] === 'unavailable') { toast(`${name} is not available on this browser/device.`, true); return false; }
+      if (!availability[name]) { toast(`${name} status unknown. Try refreshing.`, true); return false; }
+      const text = document.getElementById('input-text').value.trim();
+      if (!text) { toast('Please enter some text first.', true); return false; }
+      return text;
+    }
+
+    function setBusy(btnId, spinId, busy) {
+      document.getElementById(btnId).disabled = busy;
+      document.getElementById(spinId).style.display = busy ? 'inline-block' : 'none';
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       SUMMARIZER
+    ═══════════════════════════════════════════════════════ */
+    async function runSummarize() {
+      const text = guard('summarizer'); if (!text) return;
+      setBusy('btn-summarize', 'spin-summarize', true);
+      setOutput('Summarising…', 'streaming');
+      try {
+        const type = document.getElementById('sum-type').value;
+        const length = document.getElementById('sum-length').value;
+        const format = document.getElementById('sum-format').value;
+        // Create (or reuse) a summarizer instance
+        if (!state.instances.summarizer) {
+          setOutput('Creating summarizer (may trigger model download)…', 'streaming');
+          state.instances.summarizer = await Summarizer.create({
+            type, length, format,
+            // Callback fired while the model is being downloaded
+            monitor(m) {
+              m.addEventListener('downloadprogress', e => {
+                const pct = Math.round(e.loaded / e.total * 100);
+                setStatus('summarizer', 'downloading');
+
+                // setOutput(`Downloading model… ${pct}%`, 'streaming');
+                if (pct === 100) {
+                  setOutput(`Ready, processing…`, 'streaming');
+                } else {
+                  setOutput(`Downloading model… ${pct}%`, 'streaming');
+                }
+
+              });
+            }
+          });
+          setStatus('summarizer', 'available');
+        }
+        const result = await state.instances.summarizer.summarize(text);
+        setOutput(result);
+      } catch (e) {
+        setOutput(`Error: ${e.message}`, 'error');
+      } finally {
+        setBusy('btn-summarize', 'spin-summarize', false);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       LANGUAGE DETECTOR
+    ═══════════════════════════════════════════════════════ */
+    async function runDetect() {
+      const text = guard('detector'); if (!text) return;
+      setBusy('btn-detect', 'spin-detect', true);
+      setOutput('Detecting language…', 'streaming');
+      try {
+        if (!state.instances.detector) {
+          state.instances.detector = await LanguageDetector.create({
+            monitor(m) {
+              m.addEventListener('downloadprogress', e => {
+                const pct = Math.round(e.loaded / e.total * 100);
+                if (pct === 100) {
+                  setOutput(`Ready, processing…`, 'streaming');
+                } else {
+                  setOutput(`Downloading model… ${pct}%`, 'streaming');
+                }
+              });
+            }
+          });
+          setStatus('detector', 'available');
+        }
+        const results = await state.instances.detector.detect(text);
+        // Format top results
+        const out = results.slice(0, 5).map(r =>
+          `${r.detectedLanguage.padEnd(8)} — confidence: ${(r.confidence * 100).toFixed(1)}%`
+        ).join('\n');
+        setOutput(`Detected languages:\n\n${out}`);
+      } catch (e) {
+        setOutput(`Error: ${e.message}`, 'error');
+      } finally {
+        setBusy('btn-detect', 'spin-detect', false);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       TRANSLATOR
+    ═══════════════════════════════════════════════════════ */
+    async function runTranslate() {
+      const text = guard('translator'); if (!text) return;
+      setBusy('btn-translate', 'spin-translate', true);
+      const sourceLanguage = document.getElementById('trans-from').value;
+      const targetLanguage = document.getElementById('trans-to').value;
+      if (sourceLanguage === targetLanguage) {
+        toast('Source and target languages must differ.', true);
+        setBusy('btn-translate', 'spin-translate', false);
+        return;
+      }
+      setOutput(`Translating ${sourceLanguage} → ${targetLanguage}…`, 'streaming');
+      try {
+        // Translator instances are per-pair; always create fresh if pair changed
+        state.instances.translator = await Translator.create({
+          sourceLanguage, targetLanguage,
+          monitor(m) {
+            m.addEventListener('downloadprogress', e => {
+              const pct = Math.round(e.loaded / e.total * 100);
+              if (pct === 100) {
+                setOutput(`Ready, processing…`, 'streaming');
+              } else {
+                setOutput(`Downloading language pack… ${pct}%`, 'streaming');
+              }
+            });
+          }
+        });
+        const result = await state.instances.translator.translate(text);
+        setOutput(result);
+      } catch (e) {
+        setOutput(`Error: ${e.message}`, 'error');
+      } finally {
+        setBusy('btn-translate', 'spin-translate', false);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       PROMPT API (streaming)
+    ═══════════════════════════════════════════════════════ */
+    // Show/hide custom system prompt box based on preset selection
+    document.getElementById('prompt-preset').addEventListener('change', function () {
+      document.getElementById('bar-prompt-sys').style.display =
+        this.value === 'custom' ? 'block' : 'none';
+    });
+
+    const PROMPT_PRESETS = {
+      explain: 'Explain the following text in simple, plain language a 12-year-old could understand.',
+      keywords: 'Extract the top 10 most important keywords from the text. List them one per line.',
+      sentiment: 'Perform sentiment analysis on the text. Rate it positive/neutral/negative and explain why.',
+      tone: 'Identify the tone of the following text (e.g. formal, casual, angry, enthusiastic) and explain with examples.',
+    };
+
+    async function runPrompt() {
+      const text = guard('prompt'); if (!text) return;
+      setBusy('btn-prompt', 'spin-prompt', true);
+      setOutput('', 'streaming');
+
+      concatStream = ""
+
+      try {
+        // Build system prompt from preset or custom input
+        const preset = document.getElementById('prompt-preset').value;
+        const systemPrompt = preset === 'custom'
+          ? (document.getElementById('system-prompt').value.trim() || 'You are a helpful assistant.')
+          : PROMPT_PRESETS[preset];
+
+        // Create a new session each time (stateless for this demo)
+        if (state.instances.prompt) state.instances.prompt.destroy();
+        state.instances.prompt = await LanguageModel.create({ systemPrompt });
+
+        // Stream the response
+        const stream = state.instances.prompt.promptStreaming(`${systemPrompt}\n\nText:\n${text}`);
+        let out = '';
+        for await (const chunk of stream) {
+          out = chunk;              // chunk contains the full text so far (cumulative)
+          concatStream = concatStream + out
+          setOutput(concatStream, 'streaming');
+        }
+        setOutput(out); // final, remove streaming style
+
+        setOutput(concatStream); // final, remove streaming style
+        console.log(concatStream)
+      } catch (e) {
+        setOutput(`Error: ${e.message}`, 'error');
+      } finally {
+        setBusy('btn-prompt', 'spin-prompt', false);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       WRITER
+    ═══════════════════════════════════════════════════════ */
+    async function runWriter() {
+      const text = guard('writer'); if (!text) return;
+      setBusy('btn-writer', 'spin-writer', true);
+      setOutput('Writing…', 'streaming');
+      try {
+        const tone = document.getElementById('writer-tone').value;
+        const length = document.getElementById('writer-length').value;
+        // Writer is created fresh each call (options may differ)
+        const writer = await Writer.create({ tone, length });
+        const result = await writer.write(text);
+        writer.destroy();
+        setOutput(result);
+      } catch (e) {
+        setOutput(`Error: ${e.message}`, 'error');
+      } finally {
+        setBusy('btn-writer', 'spin-writer', false);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       REWRITER
+    ═══════════════════════════════════════════════════════ */
+    async function runRewriter() {
+      const text = guard('rewriter'); if (!text) return;
+      setBusy('btn-rewriter', 'spin-rewriter', true);
+      setOutput('Rewriting…', 'streaming');
+      try {
+        const tone = document.getElementById('rewriter-tone').value;
+        const length = document.getElementById('rewriter-length').value;
+        const rewriter = await Rewriter.create({ tone, length });
+        const result = await rewriter.rewrite(text);
+        rewriter.destroy();
+        setOutput(result);
+      } catch (e) {
+        setOutput(`Error: ${e.message}`, 'error');
+      } finally {
+        setBusy('btn-rewriter', 'spin-rewriter', false);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       PROOFREADER
+    ═══════════════════════════════════════════════════════ */
+    async function runProofreader() {
+      const text = guard('proofreader'); if (!text) return;
+      setBusy('btn-proofread', 'spin-proofread', true);
+      setOutput('Proofreading…', 'streaming');
+      try {
+        const proofreader = await Proofreader.create();
+        const result = await proofreader.proofread(text);
+        proofreader.destroy();
+        // result is an array of correction suggestions
+        if (!result || result.length === 0) {
+          setOutput('No issues found! Your text looks good. ✓');
+        } else {
+          const lines = result.map((issue, i) => {
+            const snippet = text.substring(issue.rangeStart, issue.rangeEnd);
+            return `[${i + 1}] "${snippet}" (pos ${issue.rangeStart}–${issue.rangeEnd})\n    Type: ${issue.suggestionType}\n    Suggestion: ${issue.suggestion}`;
+          }).join('\n\n');
+          setOutput(`Found ${result.length} issue(s):\n\n${lines}`);
+        }
+      } catch (e) {
+        setOutput(`Error: ${e.message}`, 'error');
+      } finally {
+        setBusy('btn-proofread', 'spin-proofread', false);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       OUTPUT HELPERS
+    ═══════════════════════════════════════════════════════ */
+    function setOutput(text, cls = '') {
+      const el = document.getElementById('output');
+      el.textContent = text;
+      el.className = cls;
+      // Always scroll to the bottom so streaming content stays visible
+      el.scrollTop = el.scrollHeight;
+    }
+    function clearOutput() { setOutput('Output will appear here…'); }
+    function copyOutput() {
+      const text = document.getElementById('output').textContent;
+      navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard!'));
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════════════════ */
+    let toastTimer;
+    function toast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `show${isError ? ' error' : ''}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = ''; }, 3000);
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       CHAR COUNT
+    ═══════════════════════════════════════════════════════ */
+    document.getElementById('input-text').addEventListener('input', function () {
+      document.getElementById('char-count').textContent = `${this.value.length} chars`;
+    });
+
+    /* ═══════════════════════════════════════════════════════
+       ENVIRONMENT DIAGNOSTICS
+    ═══════════════════════════════════════════════════════ */
+    function runDiagnostics() {
+      const ua = navigator.userAgent;
+
+      // Browser name & version
+      let browser = 'Unknown', version = '?';
+      if (/Edg\/(\d+)/.test(ua)) { browser = 'Edge'; version = ua.match(/Edg\/(\d+)/)[1]; }
+      else if (/Chrome\/(\d+)/.test(ua)) { browser = 'Chrome'; version = ua.match(/Chrome\/(\d+)/)[1]; }
+      else if (/Firefox\/(\d+)/.test(ua)) { browser = 'Firefox'; version = ua.match(/Firefox\/(\d+)/)[1]; }
+      else if (/Safari\/(\d+)/.test(ua) && !/Chrome/.test(ua)) { browser = 'Safari'; }
+
+      // Version suitability
+      const ver = parseInt(version, 10);
+      const ok =
+        (browser === 'Chrome' && ver >= 138) ||
+        (browser === 'Edge' && ver >= 138);
+
+      setDiag('diag-browser', browser, ok ? 'ok' : 'warn');
+      setDiag('diag-version', version, ok ? 'ok' : 'warn');
+      setDiag('diag-platform', navigator.platform || 'Unknown', 'ok');
+
+      const mobile = /Mobi|Android|iPhone|iPad/i.test(ua);
+      setDiag('diag-mobile', mobile ? 'Yes (APIs limited)' : 'No', mobile ? 'warn' : 'ok');
+
+      // GPU VRAM heuristic via WebGL renderer
+      try {
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+        if (gl) {
+          const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+          const renderer = dbgInfo ? gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL) : 'N/A';
+          setDiag('diag-vram', renderer.substring(0, 22) || 'N/A', 'ok');
+        } else {
+          setDiag('diag-vram', 'No WebGL', 'bad');
+        }
+      } catch { setDiag('diag-vram', 'N/A', 'warn'); }
+
+      // Gemini Nano (LanguageModel presence)
+      const hasNano = 'LanguageModel' in self;
+      setDiag('diag-nano', hasNano ? 'Detected' : 'Not detected', hasNano ? 'ok' : 'bad');
+    }
+
+    function setDiag(id, val, cls) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = val;
+      el.parentElement.className = `diag-item ${cls}`;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       INIT
+    ═══════════════════════════════════════════════════════ */
+    runDiagnostics();
+    checkAllApis();
+  </script>
+</body>
+
+</html>
