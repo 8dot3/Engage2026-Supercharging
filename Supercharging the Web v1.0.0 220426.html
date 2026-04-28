@@ -770,7 +770,7 @@
         </div>
       </div>
 
-      <div class="section-version">(v220426)</div>
+      <div class="section-version">(v220426a)</div>
 
     </aside>
 
@@ -1116,29 +1116,25 @@
         const type = document.getElementById('sum-type').value;
         const length = document.getElementById('sum-length').value;
         const format = document.getElementById('sum-format').value;
-        // Create (or reuse) a summarizer instance
-        if (!state.instances.summarizer) {
-          setOutput('Creating summarizer (may trigger model download)…', 'streaming');
-          state.instances.summarizer = await Summarizer.create({
-            type, length, format,
-            // Callback fired while the model is being downloaded
-            monitor(m) {
-              m.addEventListener('downloadprogress', e => {
-                const pct = Math.round(e.loaded / e.total * 100);
-                setStatus('summarizer', 'downloading');
-
-                // setOutput(`Downloading model… ${pct}%`, 'streaming');
-                if (pct === 100) {
-                  setOutput(`Ready, processing…`, 'streaming');
-                } else {
-                  setOutput(`Downloading model… ${pct}%`, 'streaming');
-                }
-
-              });
-            }
-          });
-          setStatus('summarizer', 'available');
-        }
+        // Create a new session each time (stateless for this demo)
+        if (state.instances.summarizer) state.instances.summarizer.destroy();
+        setOutput('Creating summarizer (may trigger model download)…', 'streaming');
+        state.instances.summarizer = await Summarizer.create({
+          type, length, format,
+          // Callback fired while the model is being downloaded
+          monitor(m) {
+            m.addEventListener('downloadprogress', e => {
+              const pct = Math.round(e.loaded / e.total * 100);
+              setStatus('summarizer', 'downloading');
+              if (pct === 100) {
+                setOutput(`Ready, processing…`, 'streaming');
+              } else {
+                setOutput(`Downloading model… ${pct}%`, 'streaming');
+              }
+            });
+          }
+        });
+        setStatus('summarizer', 'available');
         const result = await state.instances.summarizer.summarize(text);
         setOutput(result);
       } catch (e) {
@@ -1200,6 +1196,8 @@
       setOutput(`Translating ${sourceLanguage} → ${targetLanguage}…`, 'streaming');
       try {
         // Translator instances are per-pair; always create fresh if pair changed
+        // Create a new session each time (stateless for this demo)
+        if (state.instances.translator) state.instances.translator.destroy();
         state.instances.translator = await Translator.create({
           sourceLanguage, targetLanguage,
           monitor(m) {
@@ -1242,20 +1240,16 @@
       const text = guard('prompt'); if (!text) return;
       setBusy('btn-prompt', 'spin-prompt', true);
       setOutput('', 'streaming');
-
       concatStream = ""
-
       try {
         // Build system prompt from preset or custom input
         const preset = document.getElementById('prompt-preset').value;
         const systemPrompt = preset === 'custom'
           ? (document.getElementById('system-prompt').value.trim() || 'You are a helpful assistant.')
           : PROMPT_PRESETS[preset];
-
         // Create a new session each time (stateless for this demo)
         if (state.instances.prompt) state.instances.prompt.destroy();
         state.instances.prompt = await LanguageModel.create({ systemPrompt });
-
         // Stream the response
         const stream = state.instances.prompt.promptStreaming(`${systemPrompt}\n\nText:\n${text}`);
         let out = '';
@@ -1265,7 +1259,6 @@
           setOutput(concatStream, 'streaming');
         }
         setOutput(out); // final, remove streaming style
-
         setOutput(concatStream); // final, remove streaming style
         console.log(concatStream)
       } catch (e) {
